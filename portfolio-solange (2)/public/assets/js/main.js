@@ -91,33 +91,104 @@ const DECK = [
 
 const CHIPS = ['Tech’Elles · 23 janvier 2026', 'Forum 10 000 Codeurs', 'Ivoire Tech Forum', 'Design Sprint Universitaire', 'Focus group Green', 'Séminaire du RERSI', 'Programme GENIE'];
 
+/* ---------- Vitrine photos du parcours ---------- */
 const TIKTOK_MICI = 'https://www.tiktok.com/@miciofficielci';
 const TIKTOK_RSI = 'https://www.tiktok.com/@rersi.uvci.ci';
-// Photos défilantes du parcours : [nom du fichier dans assets/img, description, lien facultatif]
-const PHOTOS = {
-  'Licence 3': [['photo-kali', 'Ordinateur sous Kali Linux']],
-  'Miss Informatique': [['photo-mici-1', 'Prise de parole à Miss Informatique', TIKTOK_MICI], ['photo-mici-2', 'Les lauréates de Miss Informatique 2026', TIKTOK_MICI]],
-  'RSI Girls': [['photo-rsi', 'Séminaire des membres du bureau du RERSI', TIKTOK_RSI]],
-  'robotique': [['photo-robotique', 'Les Innovatrices au championnat national de robotique']]
-};
+// [fichier dans assets/img, description, lien facultatif]
+const SHOWCASE = [
+  ['show-mici-2', 'Les lauréates de Miss Informatique 2026', TIKTOK_MICI],
+  ['show-rsi', 'Séminaire des membres du bureau du RERSI', TIKTOK_RSI],
+  ['show-robotique', 'Les Innovatrices au championnat national de robotique'],
+  ['show-mici-1', 'Prise de parole à Miss Informatique', TIKTOK_MICI],
+  ['show-kali', 'Ordinateur sous Kali Linux']
+];
 
-function photoStrip(list) {
-  const strip = h('div', 'photo-strip'), track = h('div', 'photo-track');
-  // On répète les photos pour remplir la largeur, puis on double le tout pour une boucle sans coupure
-  const half = [];
-  while (half.length < 6) half.push(...list);
-  [...half, ...half].forEach(([file, alt, url], i) => {
-    const card = h(url ? 'a' : 'div', 'photo-card');
-    const copy = i >= list.length;
-    if (url) { card.href = url; card.target = '_blank'; card.rel = 'noopener noreferrer'; card.append(h('span', 'photo-badge', 'Voir sur TikTok')); }
-    if (copy) { card.setAttribute('aria-hidden', 'true'); if (url) card.tabIndex = -1; }
-    const im = document.createElement('img');
-    im.src = 'assets/img/' + file + '.webp'; im.alt = copy ? '' : alt;
-    card.prepend(im); track.append(card);
+function initShowcase() {
+  const box = document.getElementById('showcase');
+  if (!box) return;
+  const link = (cls, label, url) => {
+    const a = h('a', cls, label); a.href = url;
+    if (url[0] !== '#') { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+    return a;
+  };
+
+  const info = h('div', 'show-info'), stats = h('div', 'show-stats');
+  [['60+', 'participants à la masterclass'], ['2e', 'place en robotique']].forEach(([n, t]) => {
+    const s = h('div'); s.append(h('strong', null, n), h('span', null, t)); stats.append(s);
   });
-  track.style.animationDuration = (half.length * 7) + 's';
-  strip.append(track);
-  return strip;
+  const follow = h('div', 'show-follow');
+  follow.append(h('span', null, 'SUIVRE'), link('show-pill', 'TikTok MICI', TIKTOK_MICI), link('show-pill', 'TikTok RERSI', TIKTOK_RSI));
+  info.append(stats, follow, link('show-cta', 'Me contacter  ↗', '#contact'));
+
+  const view = h('div', 'show-view'), track = h('div', 'show-track');
+  [...SHOWCASE, ...SHOWCASE, ...SHOWCASE, ...SHOWCASE].forEach(([file, alt, url], i) => {
+    const card = url ? link('show-card', '', url) : h('div', 'show-card');
+    const copy = i >= SHOWCASE.length;
+    const im = document.createElement('img');
+    im.src = 'assets/img/' + file + '.webp'; im.alt = copy ? '' : alt; im.draggable = false;
+    card.draggable = false; card.append(im);
+    if (url) card.append(h('span', 'show-arrow', '↗'));
+    if (copy) { card.setAttribute('aria-hidden', 'true'); if (url) card.tabIndex = -1; }
+    track.append(card);
+  });
+  view.append(track);
+
+  const stage = h('div', 'show-stage'), pause = h('button', 'show-pause');
+  pause.type = 'button';
+  stage.append(view, pause);
+  box.append(info, stage);
+
+  const bubble = h('div', 'show-cursor'); bubble.setAttribute('aria-hidden', 'true');
+  document.body.append(bubble);
+
+  let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let x = 0, last = 0, over = false, focus = false, down = null, dragged = false;
+  const label = () => {
+    pause.textContent = paused ? '▶' : '❚❚';
+    pause.setAttribute('aria-label', paused ? 'Relancer le défilement' : 'Mettre en pause');
+  };
+  label();
+  pause.addEventListener('click', () => { paused = !paused; label(); });
+
+  const move = () => {
+    const half = track.scrollWidth / 2;
+    if (half) x = ((x % half) - half) % half;
+    track.style.transform = 'translate3d(' + x + 'px,0,0)';
+  };
+  const tick = t => {
+    const dt = Math.min((t - last) / 1000, 0.05); last = t;
+    if (!paused && !down && !focus) { x -= (over ? 15 : 45) * dt; move(); }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+
+  view.addEventListener('focusin', e => {
+    if (!e.target.matches(':focus-visible')) return;
+    focus = true; x = -e.target.offsetLeft + 20; move();
+  });
+  view.addEventListener('focusout', () => { focus = false; });
+  view.addEventListener('pointerdown', e => { down = { px: e.clientX, x }; dragged = false; });
+  view.addEventListener('pointermove', e => {
+    if (down) {
+      const d = e.clientX - down.px;
+      if (!dragged && Math.abs(d) > 6) { dragged = true; view.setPointerCapture(e.pointerId); }
+      if (dragged) { x = down.x + d; move(); }
+    }
+    if (e.pointerType !== 'mouse') return;
+    over = true;
+    const card = e.target.closest('.show-card');
+    bubble.textContent = dragged && down ? 'GLISSER' : (card && card.href ? 'VOIR' : 'GLISSER');
+    bubble.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)';
+    bubble.classList.add('on'); document.documentElement.classList.add('on-showcase');
+  });
+  const end = () => { down = null; };
+  view.addEventListener('pointerup', end);
+  view.addEventListener('pointercancel', end);
+  view.addEventListener('pointerleave', () => {
+    over = false; down = null;
+    bubble.classList.remove('on'); document.documentElement.classList.remove('on-showcase');
+  });
+  view.addEventListener('click', e => { if (dragged) { e.preventDefault(); dragged = false; } }, true);
 }
 
 const JOURNEY = [
@@ -200,14 +271,13 @@ function buildContent() {
   $('#toolsMore').textContent = TOOLS_MORE;
   const ch = $('#chips'); CHIPS.forEach(t => ch.append(h('span', null, t)));
 
+  initShowcase();
   const tl = $('#timeline');
   JOURNEY.forEach(j => {
     const it = h('div', 'timeline-item' + (j.logo ? '' : ' no-logo'));
     it.append(h('span', 'timeline-dot'));
     if (j.logo) { const lg = h('div', 'timeline-logo'); const im = document.createElement('img'); im.src = 'assets/img/' + j.logo + '.webp'; im.alt = j.alt; im.loading = 'lazy'; lg.append(im); it.append(lg); }
     const d = h('div'); d.append(h('span', 'timeline-date', j.date), h('h3', null, j.title), h('p', null, j.text));
-    const key = Object.keys(PHOTOS).find(k => j.title.includes(k));
-    if (key) d.append(photoStrip(PHOTOS[key]));
     it.append(d); tl.append(it);
   });
 

@@ -430,23 +430,29 @@ html:not(.js) .loader{display:none}
 @media(max-width:800px){.deck-column{padding-top:50px}.avatar-chip{left:0;top:0}.deck-title{font-size:20px}}
 .reduce .loader-word span{opacity:1;transform:none}
 
-/* ---------- Photos défilantes du parcours ---------- */
-.timeline-item{grid-template-columns:auto minmax(0,1fr)}
-.timeline-item.no-logo{grid-template-columns:minmax(0,1fr)}
+/* ---------- Vitrine photos du parcours ---------- */
 .timeline,.timeline-item>div{min-width:0}
-.timeline{grid-template-columns:minmax(0,1fr)}
-.photo-strip{overflow:hidden;margin-top:18px}
-.photo-track{display:flex;width:max-content;animation:photo-defile 40s linear infinite}
-.photo-strip:hover .photo-track,.photo-strip:focus-within .photo-track{animation-play-state:paused}
-.photo-card{position:relative;display:block;height:190px;margin-right:14px;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
-.photo-card img{display:block;height:100%;width:auto}
-a.photo-card:hover,a.photo-card:focus-visible{border-color:var(--accent)}
-a.photo-card:focus-visible{outline-offset:-3px}
-.photo-badge{position:absolute;right:8px;top:8px;padding:5px 10px;border-radius:20px;background:var(--accent);color:#09090d;font-size:11px;font-weight:700}
-@keyframes photo-defile{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media (max-width:600px){.photo-card{height:140px}}
-@media (prefers-reduced-motion:reduce){
-  .photo-strip{overflow-x:auto}
-  .photo-track{animation:none}
-  .photo-card[aria-hidden]{display:none}
-}
+.showcase{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:40px;align-items:center;margin-bottom:70px}
+.show-stats{display:flex;gap:36px}
+.show-stats strong{display:block;font:700 clamp(46px,6vw,76px)/1 var(--head);color:var(--cream)}
+.show-stats div+div strong{color:var(--accent)}
+.show-stats span,.show-follow>span{display:block;margin-top:10px;font:11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.show-follow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:34px 0 18px}
+.show-follow>span{margin:0 6px 0 0}
+.show-pill{padding:12px 16px;border:1px solid var(--line);border-radius:99px;font-size:12px;font-weight:700}
+.show-pill:hover{border-color:var(--accent)}
+.show-cta{display:inline-block;padding:15px 22px;border-radius:99px;background:var(--cream);color:#14100d;font-size:13px;font-weight:700}
+.show-stage{position:relative;min-width:0;padding-bottom:48px}
+.show-view{overflow:hidden;overflow:clip;padding:22px 0;touch-action:pan-y;user-select:none;cursor:grab;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.show-track{display:flex;width:max-content;will-change:transform}
+.show-card{position:relative;flex:none;width:250px;aspect-ratio:9/16;margin-right:24px;border-radius:22px;overflow:hidden;background:var(--panel);transition:transform .45s,filter .45s}
+.show-card img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.show-view:hover .show-card{filter:brightness(.75) saturate(.8)}
+.show-view .show-card:hover{filter:none;transform:perspective(900px) rotateY(-6deg) scale(1.04)}
+.show-arrow{position:absolute;right:14px;bottom:14px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(244,239,230,.92);color:#14100d;font-size:17px}
+.show-pause{position:absolute;right:8px;bottom:0;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:11px;cursor:pointer}
+.show-cursor{position:fixed;top:0;left:0;z-index:300;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;display:grid;place-items:center;background:#e2461f;color:#14100d;font:11px var(--mono);letter-spacing:.1em;pointer-events:none;opacity:0;scale:.4;transition:opacity .2s,scale .25s}
+.show-cursor.on{opacity:1;scale:1}
+.on-showcase .cursor-3d,.on-showcase .cursor-ring,.on-showcase .cursor-dot{opacity:0!important}
+@media (hover:hover) and (pointer:fine){.has-cursor .show-view,.has-cursor .show-view a{cursor:none}}
+@media (max-width:900px){.showcase{grid-template-columns:minmax(0,1fr);gap:20px}.show-card{width:200px;margin-right:16px}}
