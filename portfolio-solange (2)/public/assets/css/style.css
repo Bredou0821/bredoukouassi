@@ -429,3 +429,24 @@ html:not(.js) .loader{display:none}
 @media(max-width:900px){.about-grid{grid-template-columns:1fr;gap:34px}.about-photo{max-width:340px}}
 @media(max-width:800px){.deck-column{padding-top:50px}.avatar-chip{left:0;top:0}.deck-title{font-size:20px}}
 .reduce .loader-word span{opacity:1;transform:none}
+
+/* ---------- Photos défilantes du parcours ---------- */
+.timeline-item{grid-template-columns:auto minmax(0,1fr)}
+.timeline-item.no-logo{grid-template-columns:minmax(0,1fr)}
+.timeline,.timeline-item>div{min-width:0}
+.timeline{grid-template-columns:minmax(0,1fr)}
+.photo-strip{overflow:hidden;margin-top:18px}
+.photo-track{display:flex;width:max-content;animation:photo-defile 40s linear infinite}
+.photo-strip:hover .photo-track,.photo-strip:focus-within .photo-track{animation-play-state:paused}
+.photo-card{position:relative;display:block;height:190px;margin-right:14px;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+.photo-card img{display:block;height:100%;width:auto}
+a.photo-card:hover,a.photo-card:focus-visible{border-color:var(--accent)}
+a.photo-card:focus-visible{outline-offset:-3px}
+.photo-badge{position:absolute;right:8px;top:8px;padding:5px 10px;border-radius:20px;background:var(--accent);color:#09090d;font-size:11px;font-weight:700}
+@keyframes photo-defile{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (max-width:600px){.photo-card{height:140px}}
+@media (prefers-reduced-motion:reduce){
+  .photo-strip{overflow-x:auto}
+  .photo-track{animation:none}
+  .photo-card[aria-hidden]{display:none}
+}

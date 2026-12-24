@@ -91,6 +91,35 @@ const DECK = [
 
 const CHIPS = ['Tech’Elles · 23 janvier 2026', 'Forum 10 000 Codeurs', 'Ivoire Tech Forum', 'Design Sprint Universitaire', 'Focus group Green', 'Séminaire du RERSI', 'Programme GENIE'];
 
+const TIKTOK_MICI = 'https://www.tiktok.com/@miciofficielci';
+const TIKTOK_RSI = 'https://www.tiktok.com/@rersi.uvci.ci';
+// Photos défilantes du parcours : [nom du fichier dans assets/img, description, lien facultatif]
+const PHOTOS = {
+  'Licence 3': [['photo-kali', 'Ordinateur sous Kali Linux']],
+  'Miss Informatique': [['photo-mici-1', 'Prise de parole à Miss Informatique', TIKTOK_MICI], ['photo-mici-2', 'Les lauréates de Miss Informatique 2026', TIKTOK_MICI]],
+  'RSI Girls': [['photo-rsi', 'Séminaire des membres du bureau du RERSI', TIKTOK_RSI]],
+  'robotique': [['photo-robotique', 'Les Innovatrices au championnat national de robotique']]
+};
+
+function photoStrip(list) {
+  const strip = h('div', 'photo-strip'), track = h('div', 'photo-track');
+  // On répète les photos pour remplir la largeur, puis on double le tout pour une boucle sans coupure
+  const half = [];
+  while (half.length < 6) half.push(...list);
+  [...half, ...half].forEach(([file, alt, url], i) => {
+    const card = h(url ? 'a' : 'div', 'photo-card');
+    const copy = i >= list.length;
+    if (url) { card.href = url; card.target = '_blank'; card.rel = 'noopener noreferrer'; card.append(h('span', 'photo-badge', 'Voir sur TikTok')); }
+    if (copy) { card.setAttribute('aria-hidden', 'true'); if (url) card.tabIndex = -1; }
+    const im = document.createElement('img');
+    im.src = 'assets/img/' + file + '.webp'; im.alt = copy ? '' : alt;
+    card.prepend(im); track.append(card);
+  });
+  track.style.animationDuration = (half.length * 7) + 's';
+  strip.append(track);
+  return strip;
+}
+
 const JOURNEY = [
   { date: 'FORMATION ACTUELLE', title: 'Licence 3 — Réseaux & Sécurité Informatique', text: 'Université Virtuelle de Côte d’Ivoire (UVCI). Licence 1 et 2 suivies de 2024 à 2026.' },
   { date: '2026', title: 'Fondatrice et présidente — Miss Informatique Côte d’Ivoire', text: 'Initiation et coordination d’un concours national valorisant les talents féminins dans le numérique, avec un bureau de six personnes : organisation, partenariats et communication.', logo: 'mici-logo', alt: 'Logo Miss Informatique' },
@@ -176,7 +205,10 @@ function buildContent() {
     const it = h('div', 'timeline-item' + (j.logo ? '' : ' no-logo'));
     it.append(h('span', 'timeline-dot'));
     if (j.logo) { const lg = h('div', 'timeline-logo'); const im = document.createElement('img'); im.src = 'assets/img/' + j.logo + '.webp'; im.alt = j.alt; im.loading = 'lazy'; lg.append(im); it.append(lg); }
-    const d = h('div'); d.append(h('span', 'timeline-date', j.date), h('h3', null, j.title), h('p', null, j.text)); it.append(d); tl.append(it);
+    const d = h('div'); d.append(h('span', 'timeline-date', j.date), h('h3', null, j.title), h('p', null, j.text));
+    const key = Object.keys(PHOTOS).find(k => j.title.includes(k));
+    if (key) d.append(photoStrip(PHOTOS[key]));
+    it.append(d); tl.append(it);
   });
 
   const mq = $('#marquee');
